@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Tahun Baru 2027!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #050510;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+            padding: 20px;
+        }
+
+        canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            padding: 35px 30px;
+            background: rgba(15, 15, 35, 0.55);
+            border-radius: 20px;
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 215, 0, 0.35);
+            box-shadow: 0 0 35px rgba(255, 215, 0, 0.2);
+            max-width: 560px;
+            width: 100%;
+            animation: fadeIn 1.5s ease-in-out;
+        }
+
+        h1 {
+            font-size: 2.3rem;
+            color: #ffd700;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+            margin-bottom: 5px;
+        }
+
+        .year {
+            font-size: 4.8rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #ff6b6b, #ffd700, #4ecdc4, #ff6b6b);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientMove 4s ease infinite;
+            margin: 5px 0 15px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        /* Kotak pesan spesial yang muncul setelah tombol diklik */
+        .special-message-box {
+            margin-top: 20px;
+            padding: 18px;
+            background: rgba(255, 215, 0, 0.08);
+            border: 1px dashed rgba(255, 215, 0, 0.5);
+            border-radius: 12px;
+            display: none;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .special-message-box.show {
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        #typed-text {
+            font-size: 1.15rem;
+            color: #fff3b0;
+            line-height: 1.7;
+            font-style: italic;
+            min-height: 60px;
+        }
+
+        /* Kursor berkedip untuk efek ketik */
+        .cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.1em;
+            background-color: #ffd700;
+            margin-left: 3px;
+            vertical-align: middle;
+            animation: blink 0.7s infinite;
+        }
+
+        .btn-group {
+            margin-top: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-primary {
+            color: #050510;
+            background-color: #ffd700;
+        }
+
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+
+        .btn-secondary {
+            color: #ffffff;
+            background-color: transparent;
+            border: 2px solid #4ecdc4;
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(78, 205, 196, 0.15);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(78, 205, 196, 0.6);
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 1.7rem; }
+            .year { font-size: 3.5rem; }
+            .subtitle, #typed-text { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="fireworks"></canvas>
+
+    <div class="container">
+        <h1>Selamat Tahun Baru</h1>
+        <div class="year">2027</div>
+        <p class="subtitle"> APRIYANI Semoga tahun ini membawa kebahagiaan, kesehatan, kesuksesan, kekuatan dan lebih banyak momen indah.</p>
+
+        <!-- Kotak pesan yang awalnya tersembunyi -->
+        <div class="special-message-box" id="messageBox">
+            <span id="typed-text"></span><span class="cursor" id="cursor"></span>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-primary" id="btnMessage" onclick="showSpecialMessage()">Buka Pesan Spesial ✨</button>
+            <button class="btn btn-secondary" onclick="launchMultiple()">Tembakkan Kembang Api</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('fireworks');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        let particles = [];
+        const colors = ['#ff4e50', '#fc913a', '#f9d423', '#ede574', '#e1f5c4', '#4ecdc4', '#a8e6cf', '#ff8b94'];
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 2;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.015 + 0.01;
+                this.gravity = 0.05;
+            }
+
+            update() {
+                this.vx *= 0.98;
+                this.vy *= 0.98;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, 2.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function createFirework(x, y) {
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            const particleCount = 65;
+            for (let i = 0; i < particleCount; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function launchMultiple() {
+            for (let i = 0; i < 5; i++) {
+                setTimeout(() => {
+                    createFirework(
+                        Math.random() * canvas.width * 0.8 + canvas.width * 0.1,
+                        Math.random() * canvas.height * 0.5 + canvas.height * 0.1
+                    );
+                }, i * 220);
+            }
+        }
+
+        // Animasi pesan spesial (efek mesin tik)
+        const messageText = "Terima kasih sudah menjadi teman terbaik di tahun 2026! Terima kasih atas semua tawa, cerita, dan dukungannya selama ini. Semoga pertemanan kita terus langgeng dan seru di tahun 2027!";
+        let isTyping = false;
+        let typeInterval;
+
+        function showSpecialMessage() {
+            const messageBox = document.getElementById('messageBox');
+            const typedTextEl = document.getElementById('typed-text');
+            const btnMessage = document.getElementById('btnMessage');
+            const cursor = document.getElementById('cursor');
+
+            // Tembakkan kembang api sebagai efek perayaan
+            launchMultiple();
+
+            // Tampilkan kotak pesan
+            messageBox.style.display = 'block';
+            setTimeout(() => {
+                messageBox.classList.add('show');
+            }, 10);
+
+            // Reset jika tombol diklik ulang
+            if (isTyping) clearInterval(typeInterval);
+            typedTextEl.textContent = '';
+            cursor.style.display = 'inline-block';
+            btnMessage.textContent = 'Putar Ulang Pesan ↻';
+
+            let index = 0;
+            isTyping = true;
+
+            typeInterval = setInterval(() => {
+                if (index < messageText.length) {
+                    typedTextEl.textContent += messageText.charAt(index);
+                    index++;
+                } else {
+                    clearInterval(typeInterval);
+                    isTyping = false;
+                }
+            }, 45); // Kecepatan ketik (45ms per huruf)
+        }
+
+        // Kembang api muncul saat klik layar
+        canvas.addEventListener('click', (e) => {
+            createFirework(e.clientX, e.clientY);
+        });
+
+        // Kembang api otomatis tiap 1.8 detik
+        setInterval(() => {
+            createFirework(
+                Math.random() * canvas.width,
+                Math.random() * (canvas.height * 0.6)
+            );
+        }, 1800);
+
+        function animate() {
+            ctx.fillStyle = 'rgba(5, 5, 16, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((p, index) => {
+                p.update();
+                p.draw();
+                if (p.alpha <= 0) {
+                    particles.splice(index, 1);
+                }
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+    </script>
+</body>
+</html>
